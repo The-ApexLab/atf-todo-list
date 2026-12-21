@@ -32,10 +32,10 @@ export function TodoDashboard({
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [listSettingsId, setListSettingsId] = useState<string | null>(null);
 
-  const activeList = initialLists.find((list) => list.id === activeListId) ?? initialLists[0];
+  const activeList = activeListId === "__all__" ? undefined : initialLists.find((list) => list.id === activeListId) ?? initialLists[0];
   const listTasks = useMemo(
-    () => initialTasks.filter((task) => task.list_id === activeList?.id),
-    [initialTasks, activeList?.id],
+    () => activeListId === "__all__" ? initialTasks : initialTasks.filter((task) => task.list_id === activeList?.id),
+    [initialTasks, activeList?.id, activeListId],
   );
   const counts = useMemo(() => ({
     all: listTasks.length,
@@ -55,7 +55,7 @@ export function TodoDashboard({
     <aside className="sidebar">
       <Link className="brand-lockup" href="/"><span className="brand-mark">A</span>ATF Tasks</Link>
       <p className="side-label">WORKSPACE</p>
-      <button className="nav-item" onClick={() => { setFilter("all"); setPriorityFilter("all"); }}>▦ All tasks <b>{initialTasks.length}</b></button>
+      <button className={activeListId === "__all__" ? "nav-item active" : "nav-item"} onClick={() => { setActiveListId("__all__"); setFilter("all"); setPriorityFilter("all"); setQuery(""); }}>▦ All tasks <b>{initialTasks.length}</b></button>
       <div className="list-section-heading">
         <span>MY LISTS</span>
         <button type="button" className="add-list-button" onClick={() => setListComposerOpen(!listComposerOpen)} aria-label="Create a list">+</button>
@@ -82,7 +82,7 @@ export function TodoDashboard({
               </form>
               <form action={deleteList}>
                 <input type="hidden" name="id" value={list.id} />
-                <button className="delete-list-button" disabled={initialLists.length <= 1}>
+                <button className="delete-list-button" disabled={initialLists.length <= 1} onClick={(event) => { if (!window.confirm("Delete this list and all tasks inside it? This cannot be undone.")) event.preventDefault(); }}>
                   {initialLists.length <= 1 ? "Keep at least one list" : "Delete list and its tasks"}
                 </button>
               </form>
@@ -97,7 +97,7 @@ export function TodoDashboard({
     </aside>
 
     <section className="main-panel">
-      <header className="topbar"><span>Workspace / {activeList?.name ?? "My lists"}</span><span className="secure-label">● PRIVATE WORKSPACE</span></header>
+      <header className="topbar"><span>Workspace / {activeList?.name ?? (activeListId === "__all__" ? "All tasks" : "My lists")}</span><span className="secure-label">● PRIVATE WORKSPACE</span></header>
       <div className="content-wrap">
         <div className="welcome-row">
           <div><p className="eyebrow">YOUR PERSONAL WORKSPACE</p><h1>Good things get done<br />one task at a time.</h1><p className="muted intro">A little structure goes a long way. What would you like to focus on?</p></div>
@@ -105,14 +105,14 @@ export function TodoDashboard({
         </div>
 
         <div className="stats-grid">
-          <div className="stat-card"><span>Tasks in this list</span><strong>{counts.all}</strong><small>{activeList?.name ?? "Choose a list"}</small></div>
+          <div className="stat-card"><span>Tasks in this list</span><strong>{counts.all}</strong><small>{activeList?.name ?? "Across all your lists"}</small></div>
           <div className="stat-card"><span>In progress</span><strong>{counts.active}</strong><small>Still to take care of</small></div>
           <div className="stat-card"><span>Completed</span><strong>{counts.completed}</strong><small>Already across the line</small></div>
         </div>
 
         <div className="tasks-heading">
-          <div><p className="eyebrow">YOUR PLAN</p><h2>{activeList?.name ?? "Select a list"} <span>{visible.length}</span></h2></div>
-          <button className="button button-dark" onClick={() => setComposerOpen(!composerOpen)} disabled={!activeList}>{composerOpen ? "Close" : "+ Add a task"}</button>
+          <div><p className="eyebrow">YOUR PLAN</p><h2>{activeList?.name ?? (activeListId === "__all__" ? "All tasks" : "Select a list")} <span>{visible.length}</span></h2></div>
+          <button className="button button-dark" onClick={() => setComposerOpen(!composerOpen)} disabled={!activeList} title={activeList ? "Add a task" : "Choose a list to add a task"}>{composerOpen ? "Close" : "+ Add a task"}</button>
         </div>
 
         {composerOpen && activeList && <form action={createTask} className="task-composer">
