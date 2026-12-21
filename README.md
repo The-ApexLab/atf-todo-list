@@ -39,3 +39,7 @@ Never put a Supabase secret or service-role key in a `NEXT_PUBLIC_` variable or 
 ## Database security
 
 The SQL migration enables RLS and limits every task operation to the authenticated owner. The app does not use a service-role key.
+
+## Verification
+
+A GitHub Actions workflow runs dependency installation, TypeScript checks, ESLint, and a production build on pushes and pull requests to main.
