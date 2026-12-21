@@ -1,45 +1,53 @@
 # ATF To-Do List Warmup
 
-A full-stack task manager built with Next.js and Supabase for the ATF team warmup exercise.
+A full-stack, multi-list to-do application built for the ATF team warmup exercise.
 
 ## Features
 
-- Email/password authentication with persistent sessions
-- Private, user-owned tasks protected by PostgreSQL Row Level Security
-- Create, edit, complete, and delete tasks
-- Search and filter tasks by status and priority
-- Due dates, priority labels, and dashboard counts
-- Responsive interface for desktop and mobile
+- Email/password sign-up and sign-in with persistent Supabase SSR sessions
+- Create, rename, and delete custom named task lists
+- Keep tasks organized inside separate lists and move tasks between lists
+- Create, edit, complete/reopen, and delete tasks
+- Search tasks and filter by completion status and priority within a list
+- Priority labels, due dates, and per-list task counts
+- Responsive desktop and mobile interface
+- Existing tasks are preserved and placed in a starter **My Tasks** list when upgrading the original single-list schema
+- Per-user PostgreSQL Row Level Security for both lists and tasks
 
 ## Stack
 
-- Next.js App Router and TypeScript
-- Supabase Auth and PostgreSQL
+- Next.js App Router, React, and TypeScript
+- Supabase Auth, PostgreSQL, and Row Level Security
 - `@supabase/ssr` cookie-based authentication
-- Vercel deployment
+- Vercel hosting and GitHub Actions CI
 
-## Setup
+## Hosting
+
+- Production app: https://atf-todo-list-nu.vercel.app/
+- Repository: https://github.com/The-ApexLab/atf-todo-list
+
+## Local setup
 
 1. Create a Supabase project.
-2. In the Supabase SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql).
-3. Copy `.env.example` to `.env.local` and add your Supabase project URL and publishable key.
-4. Install dependencies with `npm install`.
-5. Start the app with `npm run dev`.
-6. Open `http://localhost:3000`.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor.
+3. Copy `.env.example` to `.env.local`.
+4. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+5. Install dependencies: `npm install`.
+6. Start the development server: `npm run dev`.
+7. Visit http://localhost:3000.
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel setup and Auth URL configuration.
+For Vercel deployment and Supabase Auth URL configuration, see [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
-## Environment variables
+## Security
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- Every list and task is owned by an authenticated Supabase user.
+- RLS policies restrict reads and writes to the authenticated owner.
+- Tasks reference their parent list; deleting a list removes its tasks.
+- The app uses the Supabase publishable key in the browser and never exposes a service-role key.
 
-Never put a Supabase secret or service-role key in a `NEXT_PUBLIC_` variable or commit credentials to Git.
+## Known issues and limitations
 
-## Database security
-
-The SQL migration enables RLS and limits every task operation to the authenticated owner. The app does not use a service-role key.
-
-## Verification
-
-A GitHub Actions workflow runs dependency installation, TypeScript checks, ESLint, and a production build on pushes and pull requests to main.
+- Deleting a list also deletes the tasks inside it. The final remaining list cannot be deleted.
+- A user starts with a **My Tasks** list automatically when they first open the dashboard after signing in.
+- Duplicate list names are rejected without creating a second list.
+- Email confirmation behavior depends on the Supabase project's Auth settings.
