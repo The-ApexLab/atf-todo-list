@@ -1,0 +1,10 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+async function auth(){const supabase=await createClient();const {data:{user},error}=await supabase.auth.getUser();if(error||!user)redirect("/login");return {supabase,user};}
+export async function createTask(form:FormData){const {supabase,user}=await auth();const title=String(form.get("title")??"").trim();const description=String(form.get("description")??"").trim();const priority=String(form.get("priority")??"medium");const due=String(form.get("due_date")??"")||null;if(!title||title.length>120||!["low","medium","high"].includes(priority))return;await supabase.from("tasks").insert({user_id:user.id,title,description:description.slice(0,1000),priority,due_date:due});revalidatePath("/");}
+export async function toggleTask(form:FormData){const {supabase}=await auth();const id=String(form.get("id")??"");const completed=String(form.get("completed"))==="true";if(!id)return;await supabase.from("tasks").update({is_completed:completed}).eq("id",id);revalidatePath("/");}
+export async function updateTask(form:FormData){const {supabase}=await auth();const id=String(form.get("id")??"");const title=String(form.get("title")??"").trim();const description=String(form.get("description")??"").trim();const priority=String(form.get("priority")??"medium");const due=String(form.get("due_date")??"")||null;if(!id||!title||title.length>120||!["low","medium","high"].includes(priority))return;await supabase.from("tasks").update({title,description:description.slice(0,1000),priority,due_date:due}).eq("id",id);revalidatePath("/");}
+export async function deleteTask(form:FormData){const {supabase}=await auth();const id=String(form.get("id")??"");if(!id)return;await supabase.from("tasks").delete().eq("id",id);revalidatePath("/");}
+export async function signOut(){const {supabase}=await auth();await supabase.auth.signOut();redirect("/login");}
